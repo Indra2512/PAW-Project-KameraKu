@@ -4,57 +4,797 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
-  <!-- CDN Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100 font-sans text-gray-800">
 
-  <!-- Navbar -->
+  <!-- Navbar dengan Login Admin / User -->
   <nav class="bg-indigo-700 text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-      <h1 class="text-2xl font-bold tracking-wide">📷 KameraKu</h1>
-      <span class="text-sm bg-indigo-800 px-3 py-1 rounded-full border border-indigo-500">Sewa Kamera & Lensa</span>
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <h1 class="text-2xl font-bold tracking-wide">📷 KameraKu</h1>
+        <span id="roleBadge" class="text-xs bg-indigo-900 px-3 py-1 rounded-full border border-indigo-400">
+          Mode Tamu
+        </span>
+      </div>
+
+      <div id="authControls" class="flex items-center gap-2">
+        <button
+          type="button"
+          id="openLoginBtn"
+          class="bg-white text-indigo-700 hover:bg-indigo-50 font-semibold text-sm px-4 py-1.5 rounded-lg transition-colors"
+        >
+          Login Admin / Penyewa
+        </button>
+      </div>
     </div>
   </nav>
 
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto px-4 py-8">
-    <section class="mb-8 text-center">
-      <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Katalog Alat Fotografi</h2>
-      <p class="text-gray-600">Pilih kamera dan lensa berkualitas tinggi untuk kebutuhan fotografi & videografi Anda.</p>
-    </section>
+    <!-- Notifikasi -->
+    <div id="alertBox" class="hidden mb-6 px-4 py-3 rounded-lg text-sm font-medium"></div>
 
-    <!-- Product Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-      <% products.forEach(product => { %>
-        <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
-          <img class="h-48 w-full object-cover" src="<%= product.gambar %>" alt="<%= product.nama %>">
-          <div class="p-5">
-            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600"><%= product.kategori %></span>
-            <h3 class="text-lg font-bold text-gray-900 mt-1 mb-2"><%= product.nama %></h3>
-            
-            <div class="flex justify-between items-center mb-4">
-              <span class="text-lg font-extrabold text-gray-900">Rp <%= product.hargaSewa.toLocaleString('id-ID') %> <span class="text-xs text-gray-500 font-normal">/hari</span></span>
-              <% if (product.status === 'Tersedia') { %>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Tersedia</span>
-              <% } else { %>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Disewa</span>
-              <% } %>
-            </div>
-
-            <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">
-              Sewa Sekarang
+    <!-- PANEL DASHBOARD ADMIN (A, B, C) — Muncul saat login sebagai Admin -->
+    <section id="adminPanel" class="hidden mb-10">
+      <div class="bg-white rounded-2xl shadow-md border border-indigo-100 overflow-hidden">
+        <div class="bg-slate-900 text-white px-6 py-4 flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="text-lg font-bold">Dashboard Pengelola Inventaris & Pemesanan</h2>
+            <p class="text-xs text-slate-300">Kelola stok kamera/lensa, konfirmasi jadwal sewa, dan blokir tanggal agar bebas double booking.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-admin-tab="inventaris" class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">
+              A. Manajemen Inventaris
+            </button>
+            <button type="button" data-admin-tab="pemesanan" class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700">
+              B. Manajemen Pemesanan
+            </button>
+            <button type="button" data-admin-tab="kalender" class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700">
+              C. Kalender Ketersediaan
             </button>
           </div>
         </div>
-      <% }); %>
-    </div>
+
+        <!-- TAB A: MANAJEMEN INVENTARIS -->
+        <div id="tab-inventaris" class="p-6">
+          <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+            <h3 class="text-base font-bold text-gray-900">Daftar Inventaris Kamera & Lensa</h3>
+            <button
+              type="button"
+              id="btnOpenAddModal"
+              class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg"
+            >
+              + Tambah Kamera / Lensa
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="min-w-full text-sm text-left">
+              <thead class="bg-gray-50 text-gray-600 uppercase text-xs border-b">
+                <tr>
+                  <th class="px-4 py-3">Nama Alat</th>
+                  <th class="px-4 py-3">Kategori & Mount</th>
+                  <th class="px-4 py-3">Harga / Hari</th>
+                  <th class="px-4 py-3">Unit Tersedia</th>
+                  <th class="px-4 py-3">Status Unit</th>
+                  <th class="px-4 py-3 text-right">Aksi Admin</th>
+                </tr>
+              </thead>
+              <tbody id="adminInventoryBody" class="divide-y divide-gray-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB B: MANAJEMEN PEMESANAN -->
+        <div id="tab-pemesanan" class="hidden p-6">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-gray-900">Daftar Pemesanan Pelanggan</h3>
+            <p class="text-xs text-gray-500">Konfirmasi pemesanan untuk memblokir tanggal di kalender, atau selesaikan/batalkan untuk membuka slot kembali.</p>
+          </div>
+
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="min-w-full text-sm text-left">
+              <thead class="bg-gray-50 text-gray-600 uppercase text-xs border-b">
+                <tr>
+                  <th class="px-4 py-3">Penyewa</th>
+                  <th class="px-4 py-3">Barang Dipesan</th>
+                  <th class="px-4 py-3">Tanggal Mulai</th>
+                  <th class="px-4 py-3">Tanggal Selesai</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Konfirmasi / Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminBookingBody" class="divide-y divide-gray-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB C: PENGATURAN KETERSEDIAAN & KALENDER -->
+        <div id="tab-kalender" class="hidden p-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 border rounded-xl p-4 bg-white">
+              <div class="flex justify-between items-center mb-4">
+                <button type="button" id="prevMonthBtn" class="px-3 py-1 border rounded-lg text-sm hover:bg-gray-50">← Bulan Lalu</button>
+                <h3 id="calendarMonthLabel" class="font-bold text-gray-900"></h3>
+                <button type="button" id="nextMonthBtn" class="px-3 py-1 border rounded-lg text-sm hover:bg-gray-50">Bulan Depan →</button>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-gray-500 mb-2">
+                <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+              </div>
+              <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+            </div>
+
+            <div class="border rounded-xl p-4 bg-gray-50">
+              <h4 class="font-bold text-gray-900 text-sm mb-1">Status Ketersediaan Unit</h4>
+              <p class="text-xs text-gray-500 mb-3">Tandai unit rusak/maintenance atau aktifkan kembali secara langsung.</p>
+              <div id="availabilitySidebar" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KATALOG PUBLIK / PENYEWA -->
+    <section class="mb-6 text-center">
+      <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Katalog Alat Fotografi</h2>
+      <p class="text-gray-600">Cek ketersediaan real-time, kecocokan mount lensa, dan ajukan tanggal sewa tanpa bentrok jadwal.</p>
+    </section>
+
+    <!-- Filter Status & Kompatibilitas -->
+    <section class="bg-white rounded-xl shadow-sm p-4 mb-6 flex flex-wrap gap-3 items-center justify-between">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-filter-status="ALL" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white">Semua</button>
+        <button type="button" data-filter-status="Tersedia" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">Tersedia</button>
+        <button type="button" data-filter-status="Disewa" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">Disewa</button>
+        <button type="button" data-filter-status="Maintenance" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">Maintenance</button>
+      </div>
+      <input
+        type="text"
+        id="searchKompatibilitas"
+        placeholder="Cari nama atau mount (misal: Sony E-Mount)..."
+        class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-72 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      >
+    </section>
+
+    <!-- Grid Kartu Produk -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
   </main>
 
-  <!-- Footer -->
+  <!-- MODAL LOGIN ADMIN & USER -->
+  <div id="loginModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-gray-900">Masuk ke KameraKu</h3>
+        <button type="button" id="closeLoginModal" class="text-gray-400 hover:text-gray-600 text-xl">×</button>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Email</label>
+          <input type="email" name="email" required placeholder="admin@kameraku.id" class="w-full border rounded-lg px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Password</label>
+          <input type="password" name="password" required placeholder="••••••••" class="w-full border rounded-lg px-3 py-2 text-sm">
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-sm">
+          Masuk
+        </button>
+      </form>
+      <div class="mt-4 pt-3 border-t text-xs text-gray-500 space-y-1">
+        <p class="font-semibold text-gray-700">Akun Uji Cepat:</p>
+        <div class="flex gap-2">
+          <button type="button" data-quick-login="admin" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded text-gray-800">
+            Isi Akun Admin
+          </button>
+          <button type="button" data-quick-login="user" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded text-gray-800">
+            Isi Akun Penyewa
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT INVENTARIS (ADMIN) -->
+  <div id="productModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="productModalTitle" class="text-lg font-bold text-gray-900">Tambah Kamera / Lensa</h3>
+        <button type="button" id="closeProductModal" class="text-gray-400 hover:text-gray-600 text-xl">×</button>
+      </div>
+      <form id="productForm" class="space-y-3">
+        <input type="hidden" name="id">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Kamera / Lensa</label>
+          <input type="text" name="nama" required class="w-full border rounded-lg px-3 py-2 text-sm">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Kategori</label>
+            <input type="text" name="kategori" required placeholder="Kamera Mirrorless / Lensa" class="w-full border rounded-lg px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Kompatibilitas Mount</label>
+            <input type="text" name="kompatibilitas" placeholder="Sony E-Mount" class="w-full border rounded-lg px-3 py-2 text-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Harga / Hari (Rp)</label>
+            <input type="number" name="hargaSewa" min="1" required class="w-full border rounded-lg px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Jumlah Unit</label>
+            <input type="number" name="jumlah_unit" min="0" value="1" required class="w-full border rounded-lg px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Status</label>
+            <select name="status" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="Tersedia">Tersedia</option>
+              <option value="Disewa">Disewa</option>
+              <option value="Maintenance">Maintenance</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-sm">
+          Simpan Data Inventaris
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL FORM PEMESANAN (PENYEWA / USER) -->
+  <div id="bookingModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-gray-900">Ajukan Pemesanan Sewa</h3>
+        <button type="button" id="closeBookingModal" class="text-gray-400 hover:text-gray-600 text-xl">×</button>
+      </div>
+      <form id="bookingForm" class="space-y-3">
+        <input type="hidden" name="produk_id">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Unit Dipilih</label>
+          <input type="text" name="nama_produk" readonly class="w-full border bg-gray-50 rounded-lg px-3 py-2 text-sm font-medium">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Penyewa</label>
+          <input type="text" name="nama_penyewa" required class="w-full border rounded-lg px-3 py-2 text-sm">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal Mulai</label>
+            <input type="date" name="tanggal_mulai" required class="w-full border rounded-lg px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal Selesai</label>
+            <input type="date" name="tanggal_selesai" required class="w-full border rounded-lg px-3 py-2 text-sm">
+          </div>
+        </div>
+        <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+          Catatan: Tanggal sewa akan otomatis terblokir di kalender setelah dikonfirmasi oleh admin untuk mencegah double booking.
+        </p>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-sm">
+          Kirim Permintaan Sewa
+        </button>
+      </form>
+    </div>
+  </div>
+
   <footer class="bg-white border-t mt-12 py-6 text-center text-gray-500 text-sm">
     © <%= new Date().getFullYear() %> KameraKu. All rights reserved.
   </footer>
 
+  <script>
+    let products = JSON.parse('<%- JSON.stringify(products || []).replace(/</g, "\\u003c") %>');
+    let bookings = [];
+    let currentUser = JSON.parse(localStorage.getItem('kameraku_user') || 'null');
+    let activeStatusFilter = 'ALL';
+    let calendarDate = new Date();
+
+    const alertBox = document.getElementById('alertBox');
+    const productGrid = document.getElementById('productGrid');
+    const searchInput = document.getElementById('searchKompatibilitas');
+
+    function showAlert(message, isError = false) {
+      alertBox.textContent = message;
+      alertBox.className = `mb-6 px-4 py-3 rounded-lg text-sm font-medium ${
+        isError
+          ? 'bg-red-100 text-red-800 border border-red-200'
+          : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+      }`;
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+    function statusBadge(status) {
+      if (status === 'Tersedia') {
+        return '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Tersedia</span>';
+      }
+      if (status === 'Maintenance') {
+        return '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Maintenance</span>';
+      }
+      return '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Disewa</span>';
+    }
+
+    // --- SINKRONISASI UI BERDASARKAN ROLE LOGIN ---
+    function syncAuthUI() {
+      const roleBadge = document.getElementById('roleBadge');
+      const authControls = document.getElementById('authControls');
+      const adminPanel = document.getElementById('adminPanel');
+
+      if (!currentUser) {
+        roleBadge.textContent = 'Mode Tamu';
+        adminPanel.classList.add('hidden');
+        authControls.innerHTML = `
+          <button type="button" id="openLoginBtn" class="bg-white text-indigo-700 hover:bg-indigo-50 font-semibold text-sm px-4 py-1.5 rounded-lg">
+            Login Admin / Penyewa
+          </button>
+        `;
+        document.getElementById('openLoginBtn').addEventListener('click', () => {
+          document.getElementById('loginModal').classList.remove('hidden');
+        });
+      } else {
+        roleBadge.textContent = `${currentUser.nama} (${currentUser.role.toUpperCase()})`;
+        adminPanel.classList.toggle('hidden', currentUser.role !== 'admin');
+        authControls.innerHTML = `
+          <button type="button" id="logoutBtn" class="bg-indigo-900 hover:bg-indigo-950 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg border border-indigo-400">
+            Logout
+          </button>
+        `;
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+          currentUser = null;
+          localStorage.removeItem('kameraku_user');
+          syncAuthUI();
+          renderAll();
+          showAlert('Anda telah keluar dari akun.');
+        });
+      }
+    }
+
+    // --- RENDER KATALOG PUBLIK / PENYEWA ---
+    function renderCatalog() {
+      const keyword = (searchInput.value || '').trim().toLowerCase();
+      const filtered = products.filter((p) => {
+        const matchStatus = activeStatusFilter === 'ALL' || p.status === activeStatusFilter;
+        const blob = `${p.nama || ''} ${p.kategori || ''} ${p.kompatibilitas || ''}`.toLowerCase();
+        return matchStatus && (!keyword || blob.includes(keyword));
+      });
+
+      if (filtered.length === 0) {
+        productGrid.innerHTML = `<div class="col-span-full bg-white rounded-xl p-8 text-center text-gray-500 text-sm">Tidak ada kamera atau lensa yang cocok dengan filter.</div>`;
+        return;
+      }
+
+      productGrid.innerHTML = filtered.map((product) => {
+        const isAdmin = currentUser && currentUser.role === 'admin';
+        const canRent = product.status === 'Tersedia' && Number(product.jumlah_unit ?? 1) > 0;
+        const harga = Number(product.hargaSewa || 0).toLocaleString('id-ID');
+        return `
+          <div class="bg-white rounded-xl shadow-md overflow-hidden flex flex-col justify-between">
+            <div>
+              <img class="h-48 w-full object-cover" src="${escapeHtml(product.gambar)}" alt="${escapeHtml(product.nama)}">
+              <div class="p-5 pb-2">
+                <div class="flex justify-between items-center gap-2">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">${escapeHtml(product.kategori)}</span>
+                  <span class="text-xs text-gray-500">${escapeHtml(product.kompatibilitas || 'Universal')}</span>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 mt-1 mb-1">${escapeHtml(product.nama)}</h3>
+                <p class="text-xs text-gray-500 mb-3">Stok: <strong>${product.jumlah_unit ?? 1} unit</strong></p>
+                <div class="flex justify-between items-center mb-4">
+                  <span class="text-lg font-extrabold text-gray-900">Rp ${harga} <span class="text-xs text-gray-500 font-normal">/hari</span></span>
+                  ${statusBadge(product.status)}
+                </div>
+              </div>
+            </div>
+            <div class="px-5 pb-5">
+              ${
+                canRent
+                  ? `<button type="button" data-open-booking="${product.id}" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">Ajukan Sewa</button>`
+                  : `<button type="button" disabled class="w-full bg-gray-300 text-gray-600 font-medium py-2 px-4 rounded-lg cursor-not-allowed">${product.status === 'Maintenance' ? 'Sedang Maintenance' : 'Tidak Tersedia'}</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- RENDER TAB A: INVENTARIS ADMIN ---
+    function renderAdminInventory() {
+      const tbody = document.getElementById('adminInventoryBody');
+      tbody.innerHTML = products.map((p) => `
+        <tr>
+          <td class="px-4 py-3 font-semibold text-gray-900">${escapeHtml(p.nama)}</td>
+          <td class="px-4 py-3 text-gray-600">${escapeHtml(p.kategori)} • <span class="text-xs">${escapeHtml(p.kompatibilitas || 'Universal')}</span></td>
+          <td class="px-4 py-3 font-medium">Rp ${Number(p.hargaSewa || 0).toLocaleString('id-ID')}</td>
+          <td class="px-4 py-3">
+            <input type="number" min="0" value="${p.jumlah_unit ?? 1}" data-unit-id="${p.id}" class="w-16 border rounded px-2 py-1 text-center text-xs">
+          </td>
+          <td class="px-4 py-3">
+            <select data-status-id="${p.id}" class="border rounded px-2 py-1 text-xs bg-white">
+              <option value="Tersedia" ${p.status === 'Tersedia' ? 'selected' : ''}>Tersedia</option>
+              <option value="Disewa" ${p.status === 'Disewa' ? 'selected' : ''}>Disewa</option>
+              <option value="Maintenance" ${p.status === 'Maintenance' ? 'selected' : ''}>Maintenance</option>
+            </select>
+          </td>
+          <td class="px-4 py-3 text-right space-x-2">
+            <button type="button" data-edit-product="${p.id}" class="text-indigo-600 hover:underline text-xs font-semibold">Edit</button>
+            <button type="button" data-delete-product="${p.id}" class="text-red-600 hover:underline text-xs font-semibold">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // --- RENDER TAB B: MANAJEMEN PEMESANAN ---
+    function renderAdminBookings() {
+      const tbody = document.getElementById('adminBookingBody');
+      if (bookings.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-gray-500 text-xs">Belum ada pemesanan masuk.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = bookings.map((b) => {
+        const badgeColor =
+          b.status_pesanan === 'Dikonfirmasi' ? 'bg-green-100 text-green-800' :
+          b.status_pesanan === 'Menunggu' ? 'bg-amber-100 text-amber-800' :
+          b.status_pesanan === 'Selesai' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800';
+
+        return `
+          <tr>
+            <td class="px-4 py-3 font-semibold text-gray-900">${escapeHtml(b.nama_penyewa)}</td>
+            <td class="px-4 py-3 text-gray-700">${escapeHtml(b.nama_produk)}</td>
+            <td class="px-4 py-3 text-xs">${escapeHtml(b.tanggal_mulai)}</td>
+            <td class="px-4 py-3 text-xs">${escapeHtml(b.tanggal_selesai)}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeColor}">${escapeHtml(b.status_pesanan)}</span></td>
+            <td class="px-4 py-3 text-right space-x-1.5">
+              ${b.status_pesanan === 'Menunggu' ? `<button type="button" data-booking-action="Dikonfirmasi" data-booking-id="${b.id}" class="px-2.5 py-1 bg-emerald-600 text-white rounded text-xs">Konfirmasi</button>` : ''}
+              ${b.status_pesanan === 'Dikonfirmasi' ? `<button type="button" data-booking-action="Selesai" data-booking-id="${b.id}" class="px-2.5 py-1 bg-blue-600 text-white rounded text-xs">Selesai Sewa</button>` : ''}
+              ${(b.status_pesanan === 'Menunggu' || b.status_pesanan === 'Dikonfirmasi') ? `<button type="button" data-booking-action="Dibatalkan" data-booking-id="${b.id}" class="px-2.5 py-1 bg-red-100 text-red-700 rounded text-xs">Batalkan</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- RENDER TAB C: KALENDER KETERSEDIAAN & SIDEBAR ---
+    function renderAvailabilityCalendar() {
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      document.getElementById('calendarMonthLabel').textContent = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const grid = document.getElementById('calendarGrid');
+      const cells = [];
+
+      for (let i = 0; i < firstDay; i++) {
+        cells.push('<div class="h-20 bg-gray-50 rounded-lg"></div>');
+      }
+
+      const confirmedBookings = bookings.filter((b) => b.status_pesanan === 'Dikonfirmasi');
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayBookings = confirmedBookings.filter(
+          (b) => dateStr >= b.tanggal_mulai && dateStr <= b.tanggal_selesai
+        );
+
+        const isBlocked = dayBookings.length > 0;
+        const labels = dayBookings
+          .slice(0, 2)
+          .map((b) => `<div class="truncate text-[10px] bg-red-600 text-white px-1 rounded mt-0.5">${escapeHtml(b.nama_produk)}</div>`)
+          .join('');
+
+        cells.push(`
+          <div class="h-20 border rounded-lg p-1.5 text-left ${isBlocked ? 'bg-red-50 border-red-200' : 'bg-white'}">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold ${isBlocked ? 'text-red-700' : 'text-gray-700'}">${day}</span>
+              <span class="text-[10px] ${isBlocked ? 'text-red-600 font-semibold' : 'text-emerald-600'}">
+                ${isBlocked ? 'Terblokir' : 'Ready'}
+              </span>
+            </div>
+            ${labels}
+          </div>
+        `);
+      }
+      grid.innerHTML = cells.join('');
+
+      document.getElementById('availabilitySidebar').innerHTML = products.map((p) => `
+        <div class="bg-white border rounded-lg p-3 flex justify-between items-center gap-2">
+          <div>
+            <p class="text-xs font-bold text-gray-900">${escapeHtml(p.nama)}</p>
+            <p class="text-[11px] text-gray-500">${p.jumlah_unit ?? 1} unit • ${escapeHtml(p.status)}</p>
+          </div>
+          <button
+            type="button"
+            data-toggle-maint="${p.id}"
+            class="px-2.5 py-1 rounded text-[11px] font-semibold ${
+              p.status === 'Maintenance'
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-amber-100 text-amber-800'
+            }"
+          >
+            ${p.status === 'Maintenance' ? 'Aktifkan Unit' : 'Tandai Maintenance'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderCatalog();
+      renderAdminInventory();
+      renderAdminBookings();
+      renderAvailabilityCalendar();
+    }
+
+    async function refreshDataFromServer() {
+      const [prodRes, bookRes] = await Promise.all([
+        fetch('/api/produk').then((r) => r.json()),
+        fetch('/api/pemesanan').then((r) => r.json()),
+      ]);
+      if (prodRes.success) products = prodRes.data;
+      if (bookRes.success) bookings = bookRes.data;
+      renderAll();
+    }
+
+    // --- EVENT LISTENERS ---
+    document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.adminTab;
+        document.querySelectorAll('.admin-tab-btn').forEach((b) => {
+          b.className = 'admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700';
+        });
+        btn.className = 'admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white';
+
+        ['inventaris', 'pemesanan', 'kalender'].forEach((t) => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+        });
+      });
+    });
+
+    // Login Form
+    document.getElementById('closeLoginModal').addEventListener('click', () => {
+      document.getElementById('loginModal').classList.add('hidden');
+    });
+    document.querySelectorAll('[data-quick-login]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const form = document.getElementById('loginForm');
+        if (btn.dataset.quickLogin === 'admin') {
+          form.email.value = 'admin@kameraku.id';
+          form.password.value = 'admin123';
+        } else {
+          form.email.value = 'indra@kameraku.id';
+          form.password.value = 'user123';
+        }
+      });
+    });
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: fd.get('email'), password: fd.get('password') }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showAlert(data.message || 'Login gagal.', true);
+        return;
+      }
+      currentUser = data.data;
+      localStorage.setItem('kameraku_user', JSON.stringify(currentUser));
+      document.getElementById('loginModal').classList.add('hidden');
+      syncAuthUI();
+      await refreshDataFromServer();
+      showAlert(`Selamat datang, ${currentUser.nama}!`);
+    });
+
+    // Modal Tambah/Edit Inventaris (Admin)
+    const productModal = document.getElementById('productModal');
+    const productForm = document.getElementById('productForm');
+    document.getElementById('btnOpenAddModal').addEventListener('click', () => {
+      productForm.reset();
+      productForm.id.value = '';
+      document.getElementById('productModalTitle').textContent = 'Tambah Kamera / Lensa Baru';
+      productModal.classList.remove('hidden');
+    });
+    document.getElementById('closeProductModal').addEventListener('click', () => productModal.classList.add('hidden'));
+
+    productForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const id = fd.get('id');
+      const payload = {
+        nama: fd.get('nama'),
+        kategori: fd.get('kategori'),
+        kompatibilitas: fd.get('kompatibilitas') || 'Universal',
+        hargaSewa: Number(fd.get('hargaSewa')),
+        jumlah_unit: Number(fd.get('jumlah_unit')),
+        status: fd.get('status'),
+      };
+
+      const url = id ? `/api/produk/${id}` : '/api/produk';
+      const method = id ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showAlert(data.message || 'Gagal menyimpan inventaris.', true);
+        return;
+      }
+      productModal.classList.add('hidden');
+      await refreshDataFromServer();
+      showAlert(id ? 'Informasi alat berhasil diperbarui.' : 'Kamera/lensa baru berhasil ditambahkan.');
+    });
+
+    // Aksi Tabel Inventaris (Ubah Unit, Ubah Status, Edit, Hapus)
+    document.getElementById('adminInventoryBody').addEventListener('change', async (e) => {
+      if (e.target.dataset.unitId) {
+        const id = e.target.dataset.unitId;
+        await fetch(`/api/produk/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jumlah_unit: Number(e.target.value) }),
+        });
+        await refreshDataFromServer();
+        showAlert('Jumlah unit tersedia diperbarui.');
+      } else if (e.target.dataset.statusId) {
+        const id = e.target.dataset.statusId;
+        await fetch(`/api/produk/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: e.target.value }),
+        });
+        await refreshDataFromServer();
+        showAlert('Status barang diperbarui.');
+      }
+    });
+
+    document.getElementById('adminInventoryBody').addEventListener('click', async (e) => {
+      const editId = e.target.dataset.editProduct;
+      const deleteId = e.target.dataset.deleteProduct;
+
+      if (editId) {
+        const item = products.find((p) => Number(p.id) === Number(editId));
+        if (!item) return;
+        productForm.id.value = item.id;
+        productForm.nama.value = item.nama;
+        productForm.kategori.value = item.kategori;
+        productForm.kompatibilitas.value = item.kompatibilitas || '';
+        productForm.hargaSewa.value = item.hargaSewa;
+        productForm.jumlah_unit.value = item.jumlah_unit ?? 1;
+        productForm.status.value = item.status;
+        document.getElementById('productModalTitle').textContent = 'Edit Informasi Alat';
+        productModal.classList.remove('hidden');
+      } else if (deleteId) {
+        const res = await fetch(`/api/produk/${deleteId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAlert(data.message || 'Gagal menghapus data.', true);
+          return;
+        }
+        await refreshDataFromServer();
+        showAlert('Data alat berhasil dihapus dari inventaris.');
+      }
+    });
+
+    // Aksi Konfirmasi / Selesai / Batalkan Pemesanan (Tab B)
+    document.getElementById('adminBookingBody').addEventListener('click', async (e) => {
+      const action = e.target.dataset.bookingAction;
+      const bookingId = e.target.dataset.bookingId;
+      if (!action || !bookingId) return;
+
+      const res = await fetch(`/api/pemesanan/${bookingId}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status_pesanan: action }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showAlert(data.message || 'Gagal mengubah status pemesanan.', true);
+        return;
+      }
+      await refreshDataFromServer();
+      showAlert(data.message);
+    });
+
+    // Toggle Maintenance di Tab C
+    document.getElementById('availabilitySidebar').addEventListener('click', async (e) => {
+      const id = e.target.dataset.toggleMaint;
+      if (!id) return;
+      const item = products.find((p) => Number(p.id) === Number(id));
+      if (!item) return;
+
+      const nextStatus = item.status === 'Maintenance' ? 'Tersedia' : 'Maintenance';
+      await fetch(`/api/produk/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      await refreshDataFromServer();
+      showAlert(`Status ${item.nama} diubah menjadi ${nextStatus}.`);
+    });
+
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
+      renderAvailabilityCalendar();
+    });
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
+      renderAvailabilityCalendar();
+    });
+
+    // Modal Pemesanan Penyewa
+    const bookingModal = document.getElementById('bookingModal');
+    const bookingForm = document.getElementById('bookingForm');
+    document.getElementById('closeBookingModal').addEventListener('click', () => bookingModal.classList.add('hidden'));
+
+    productGrid.addEventListener('click', (e) => {
+      const id = e.target.dataset.openBooking;
+      if (!id) return;
+      if (!currentUser) {
+        document.getElementById('loginModal').classList.remove('hidden');
+        showAlert('Silakan login sebagai Penyewa atau Admin terlebih dahulu untuk mengajukan sewa.', true);
+        return;
+      }
+      const item = products.find((p) => Number(p.id) === Number(id));
+      if (!item) return;
+
+      bookingForm.reset();
+      bookingForm.produk_id.value = item.id;
+      bookingForm.nama_produk.value = `${item.nama} (${item.kompatibilitas || 'Universal'})`;
+      bookingForm.nama_penyewa.value = currentUser.nama;
+      bookingModal.classList.remove('hidden');
+    });
+
+    bookingForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await fetch('/api/pemesanan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          produk_id: Number(fd.get('produk_id')),
+          nama_penyewa: fd.get('nama_penyewa'),
+          tanggal_mulai: fd.get('tanggal_mulai'),
+          tanggal_selesai: fd.get('tanggal_selesai'),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showAlert(data.message || 'Pemesanan gagal.', true);
+        return;
+      }
+      bookingModal.classList.add('hidden');
+      await refreshDataFromServer();
+      showAlert(data.message);
+    });
+
+    // Filter Katalog
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeStatusFilter = btn.dataset.filterStatus;
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          b.className = 'filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200';
+        });
+        btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white';
+        renderCatalog();
+      });
+    });
+    searchInput.addEventListener('input', renderCatalog);
+
+    // Inisialisasi Awal
+    syncAuthUI();
+    refreshDataFromServer();
+  </script>
 </body>
 </html>
