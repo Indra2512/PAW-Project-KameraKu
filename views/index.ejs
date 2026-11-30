@@ -323,8 +323,8 @@
     function showAlert(message, isError = false) {
       alertBox.textContent = message;
       alertBox.className = `mb-6 px-4 py-3 rounded-lg text-sm font-medium ${isError
-          ? 'bg-red-100 text-red-800 border border-red-200'
-          : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+        ? 'bg-red-100 text-red-800 border border-red-200'
+        : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
         }`;
     }
 
@@ -768,6 +768,11 @@
       if (!currentUser) {
         document.getElementById('loginModal').classList.remove('hidden');
         showAlert('Silakan login sebagai Penyewa atau Admin terlebih dahulu untuk mengajukan sewa.', true);
+        return;
+      }
+
+      if (currentUser.role === 'admin') {
+        showAlert('Akun admin tidak dapat menyewa unit; gunakan tab Manajemen Pemesanan atau Kalender.', true);
         return;
       }
       const item = products.find((p) => Number(p.id) === Number(id));
