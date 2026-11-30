@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= title %></title>
+  <title>
+    <%= title %>
+  </title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
 <body class="bg-gray-100 font-sans text-gray-800">
 
   <!-- Navbar dengan Login Admin / User -->
@@ -19,11 +23,8 @@
       </div>
 
       <div id="authControls" class="flex items-center gap-2">
-        <button
-          type="button"
-          id="openLoginBtn"
-          class="bg-white text-indigo-700 hover:bg-indigo-50 font-semibold text-sm px-4 py-1.5 rounded-lg transition-colors"
-        >
+        <button type="button" id="openLoginBtn"
+          class="bg-white text-indigo-700 hover:bg-indigo-50 font-semibold text-sm px-4 py-1.5 rounded-lg transition-colors">
           Login Admin / Penyewa
         </button>
       </div>
@@ -41,16 +42,20 @@
         <div class="bg-slate-900 text-white px-6 py-4 flex flex-wrap justify-between items-center gap-3">
           <div>
             <h2 class="text-lg font-bold">Dashboard Pengelola Inventaris & Pemesanan</h2>
-            <p class="text-xs text-slate-300">Kelola stok kamera/lensa, konfirmasi jadwal sewa, dan blokir tanggal agar bebas double booking.</p>
+            <p class="text-xs text-slate-300">Kelola stok kamera/lensa, konfirmasi jadwal sewa, dan blokir tanggal agar
+              bebas double booking.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" data-admin-tab="inventaris" class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">
+            <button type="button" data-admin-tab="inventaris"
+              class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">
               A. Manajemen Inventaris
             </button>
-            <button type="button" data-admin-tab="pemesanan" class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700">
+            <button type="button" data-admin-tab="pemesanan"
+              class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700">
               B. Manajemen Pemesanan
             </button>
-            <button type="button" data-admin-tab="kalender" class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700">
+            <button type="button" data-admin-tab="kalender"
+              class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700">
               C. Kalender Ketersediaan
             </button>
           </div>
@@ -60,11 +65,8 @@
         <div id="tab-inventaris" class="p-6">
           <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
             <h3 class="text-base font-bold text-gray-900">Daftar Inventaris Kamera & Lensa</h3>
-            <button
-              type="button"
-              id="btnOpenAddModal"
-              class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg"
-            >
+            <button type="button" id="btnOpenAddModal"
+              class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
               + Tambah Kamera / Lensa
             </button>
           </div>
@@ -90,7 +92,8 @@
         <div id="tab-pemesanan" class="hidden p-6">
           <div class="mb-4">
             <h3 class="text-base font-bold text-gray-900">Daftar Pemesanan Pelanggan</h3>
-            <p class="text-xs text-gray-500">Konfirmasi pemesanan untuk memblokir tanggal di kalender, atau selesaikan/batalkan untuk membuka slot kembali.</p>
+            <p class="text-xs text-gray-500">Konfirmasi pemesanan untuk memblokir tanggal di kalender, atau
+              selesaikan/batalkan untuk membuka slot kembali.</p>
           </div>
 
           <div class="overflow-x-auto border rounded-xl">
@@ -115,19 +118,28 @@
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 border rounded-xl p-4 bg-white">
               <div class="flex justify-between items-center mb-4">
-                <button type="button" id="prevMonthBtn" class="px-3 py-1 border rounded-lg text-sm hover:bg-gray-50">← Bulan Lalu</button>
+                <button type="button" id="prevMonthBtn" class="px-3 py-1 border rounded-lg text-sm hover:bg-gray-50">←
+                  Bulan Lalu</button>
                 <h3 id="calendarMonthLabel" class="font-bold text-gray-900"></h3>
-                <button type="button" id="nextMonthBtn" class="px-3 py-1 border rounded-lg text-sm hover:bg-gray-50">Bulan Depan →</button>
+                <button type="button" id="nextMonthBtn"
+                  class="px-3 py-1 border rounded-lg text-sm hover:bg-gray-50">Bulan Depan →</button>
               </div>
               <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-gray-500 mb-2">
-                <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                <div>Min</div>
+                <div>Sen</div>
+                <div>Sel</div>
+                <div>Rab</div>
+                <div>Kam</div>
+                <div>Jum</div>
+                <div>Sab</div>
               </div>
               <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
             </div>
 
             <div class="border rounded-xl p-4 bg-gray-50">
               <h4 class="font-bold text-gray-900 text-sm mb-1">Status Ketersediaan Unit</h4>
-              <p class="text-xs text-gray-500 mb-3">Tandai unit rusak/maintenance atau aktifkan kembali secara langsung.</p>
+              <p class="text-xs text-gray-500 mb-3">Tandai unit rusak/maintenance atau aktifkan kembali secara langsung.
+              </p>
               <div id="availabilitySidebar" class="space-y-3"></div>
             </div>
           </div>
@@ -138,23 +150,24 @@
     <!-- KATALOG PUBLIK / PENYEWA -->
     <section class="mb-6 text-center">
       <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Katalog Alat Fotografi</h2>
-      <p class="text-gray-600">Cek ketersediaan real-time, kecocokan mount lensa, dan ajukan tanggal sewa tanpa bentrok jadwal.</p>
+      <p class="text-gray-600">Cek ketersediaan real-time, kecocokan mount lensa, dan ajukan tanggal sewa tanpa bentrok
+        jadwal.</p>
     </section>
 
     <!-- Filter Status & Kompatibilitas -->
     <section class="bg-white rounded-xl shadow-sm p-4 mb-6 flex flex-wrap gap-3 items-center justify-between">
       <div class="flex flex-wrap gap-2">
-        <button type="button" data-filter-status="ALL" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white">Semua</button>
-        <button type="button" data-filter-status="Tersedia" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">Tersedia</button>
-        <button type="button" data-filter-status="Disewa" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">Disewa</button>
-        <button type="button" data-filter-status="Maintenance" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">Maintenance</button>
+        <button type="button" data-filter-status="ALL"
+          class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white">Semua</button>
+        <button type="button" data-filter-status="Tersedia"
+          class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">Tersedia</button>
+        <button type="button" data-filter-status="Disewa"
+          class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">Disewa</button>
+        <button type="button" data-filter-status="Maintenance"
+          class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">Maintenance</button>
       </div>
-      <input
-        type="text"
-        id="searchKompatibilitas"
-        placeholder="Cari nama atau mount (misal: Sony E-Mount)..."
-        class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-72 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-      >
+      <input type="text" id="searchKompatibilitas" placeholder="Cari nama atau mount (misal: Sony E-Mount)..."
+        class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-72 focus:outline-none focus:ring-2 focus:ring-indigo-500">
     </section>
 
     <!-- Grid Kartu Produk -->
@@ -171,23 +184,28 @@
       <form id="loginForm" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-gray-600 mb-1">Email</label>
-          <input type="email" name="email" required placeholder="admin@kameraku.id" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <input type="email" name="email" required placeholder="admin@kameraku.id"
+            class="w-full border rounded-lg px-3 py-2 text-sm">
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-600 mb-1">Password</label>
-          <input type="password" name="password" required placeholder="••••••••" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <input type="password" name="password" required placeholder="••••••••"
+            class="w-full border rounded-lg px-3 py-2 text-sm">
         </div>
-        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-sm">
+        <button type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-sm">
           Masuk
         </button>
       </form>
       <div class="mt-4 pt-3 border-t text-xs text-gray-500 space-y-1">
         <p class="font-semibold text-gray-700">Akun Uji Cepat:</p>
         <div class="flex gap-2">
-          <button type="button" data-quick-login="admin" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded text-gray-800">
+          <button type="button" data-quick-login="admin"
+            class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded text-gray-800">
             Isi Akun Admin
           </button>
-          <button type="button" data-quick-login="user" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded text-gray-800">
+          <button type="button" data-quick-login="user"
+            class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded text-gray-800">
             Isi Akun Penyewa
           </button>
         </div>
@@ -211,11 +229,13 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Kategori</label>
-            <input type="text" name="kategori" required placeholder="Kamera Mirrorless / Lensa" class="w-full border rounded-lg px-3 py-2 text-sm">
+            <input type="text" name="kategori" required placeholder="Kamera Mirrorless / Lensa"
+              class="w-full border rounded-lg px-3 py-2 text-sm">
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Kompatibilitas Mount</label>
-            <input type="text" name="kompatibilitas" placeholder="Sony E-Mount" class="w-full border rounded-lg px-3 py-2 text-sm">
+            <input type="text" name="kompatibilitas" placeholder="Sony E-Mount"
+              class="w-full border rounded-lg px-3 py-2 text-sm">
           </div>
         </div>
         <div class="grid grid-cols-3 gap-3">
@@ -225,7 +245,8 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Jumlah Unit</label>
-            <input type="number" name="jumlah_unit" min="0" value="1" required class="w-full border rounded-lg px-3 py-2 text-sm">
+            <input type="number" name="jumlah_unit" min="0" value="1" required
+              class="w-full border rounded-lg px-3 py-2 text-sm">
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Status</label>
@@ -236,7 +257,8 @@
             </select>
           </div>
         </div>
-        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-sm">
+        <button type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-sm">
           Simpan Data Inventaris
         </button>
       </form>
@@ -254,7 +276,8 @@
         <input type="hidden" name="produk_id">
         <div>
           <label class="block text-xs font-semibold text-gray-600 mb-1">Unit Dipilih</label>
-          <input type="text" name="nama_produk" readonly class="w-full border bg-gray-50 rounded-lg px-3 py-2 text-sm font-medium">
+          <input type="text" name="nama_produk" readonly
+            class="w-full border bg-gray-50 rounded-lg px-3 py-2 text-sm font-medium">
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Penyewa</label>
@@ -271,9 +294,11 @@
           </div>
         </div>
         <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
-          Catatan: Tanggal sewa akan otomatis terblokir di kalender setelah dikonfirmasi oleh admin untuk mencegah double booking.
+          Catatan: Tanggal sewa akan otomatis terblokir di kalender setelah dikonfirmasi oleh admin untuk mencegah
+          double booking.
         </p>
-        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-sm">
+        <button type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-sm">
           Kirim Permintaan Sewa
         </button>
       </form>
@@ -297,11 +322,10 @@
 
     function showAlert(message, isError = false) {
       alertBox.textContent = message;
-      alertBox.className = `mb-6 px-4 py-3 rounded-lg text-sm font-medium ${
-        isError
+      alertBox.className = `mb-6 px-4 py-3 rounded-lg text-sm font-medium ${isError
           ? 'bg-red-100 text-red-800 border border-red-200'
           : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-      }`;
+        }`;
     }
 
     function escapeHtml(text) {
@@ -393,11 +417,12 @@
               </div>
             </div>
             <div class="px-5 pb-5">
-              ${
-                canRent
-                  ? `<button type="button" data-open-booking="${product.id}" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">Ajukan Sewa</button>`
-                  : `<button type="button" disabled class="w-full bg-gray-300 text-gray-600 font-medium py-2 px-4 rounded-lg cursor-not-allowed">${product.status === 'Maintenance' ? 'Sedang Maintenance' : 'Tidak Tersedia'}</button>`
-              }
+              ${canRent
+            ? `<button type="button" data-open-booking="${product.id}" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">Ajukan Sewa</button>`
+            : isAdmin
+              ? `<button type="button" disabled class="w-full bg-slate-100 text-slate-500 border border-slate-200 font-medium py-2 px-4 rounded-lg cursor-not-allowed text-xs">Khusus Penyewa (Kelola di Panel Admin)</button>`
+              : `<button type="button" disabled class="w-full bg-gray-300 text-gray-600 font-medium py-2 px-4 rounded-lg cursor-not-allowed">${product.status === 'Maintenance' ? 'Sedang Maintenance' : 'Tidak Tersedia'}</button>`
+          }
             </div>
           </div>
         `;
@@ -441,8 +466,8 @@
       tbody.innerHTML = bookings.map((b) => {
         const badgeColor =
           b.status_pesanan === 'Dikonfirmasi' ? 'bg-green-100 text-green-800' :
-          b.status_pesanan === 'Menunggu' ? 'bg-amber-100 text-amber-800' :
-          b.status_pesanan === 'Selesai' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800';
+            b.status_pesanan === 'Menunggu' ? 'bg-amber-100 text-amber-800' :
+              b.status_pesanan === 'Selesai' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800';
 
         return `
           <tr>
@@ -465,7 +490,7 @@
     function renderAvailabilityCalendar() {
       const year = calendarDate.getFullYear();
       const month = calendarDate.getMonth();
-      const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       document.getElementById('calendarMonthLabel').textContent = `${monthNames[month]} ${year}`;
 
       const firstDay = new Date(year, month, 1).getDay();
@@ -514,11 +539,10 @@
           <button
             type="button"
             data-toggle-maint="${p.id}"
-            class="px-2.5 py-1 rounded text-[11px] font-semibold ${
-              p.status === 'Maintenance'
-                ? 'bg-emerald-100 text-emerald-800'
-                : 'bg-amber-100 text-amber-800'
-            }"
+            class="px-2.5 py-1 rounded text-[11px] font-semibold ${p.status === 'Maintenance'
+          ? 'bg-emerald-100 text-emerald-800'
+          : 'bg-amber-100 text-amber-800'
+        }"
           >
             ${p.status === 'Maintenance' ? 'Aktifkan Unit' : 'Tandai Maintenance'}
           </button>
@@ -797,4 +821,5 @@
     refreshDataFromServer();
   </script>
 </body>
+
 </html>
