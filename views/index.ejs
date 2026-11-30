@@ -373,7 +373,7 @@
 
       productGrid.innerHTML = filtered.map((product) => {
         const isAdmin = currentUser && currentUser.role === 'admin';
-        const canRent = product.status === 'Tersedia' && Number(product.jumlah_unit ?? 1) > 0;
+        const canRent = !isAdmin && product.status === 'Tersedia' && Number(product.jumlah_unit ?? 1) > 0;
         const harga = Number(product.hargaSewa || 0).toLocaleString('id-ID');
         return `
           <div class="bg-white rounded-xl shadow-md overflow-hidden flex flex-col justify-between">
