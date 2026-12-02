@@ -305,6 +305,71 @@
     </div>
   </div>
 
+<!-- CHATBOT KONSULTAN KAMERA & LENSA KAMERAKU -->
+    <section id="lensChatbotSection" class="mt-12 bg-white rounded-2xl shadow-md border border-indigo-100 overflow-hidden">
+      <div class="bg-indigo-700 text-white px-6 py-4 flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="text-lg font-bold">🤖 Asisten Konsultan Kamera & Lensa KameraKu</h2>
+          <p class="text-xs text-indigo-100">
+            Bingung pilih bodi kamera atau lensa? Ceritakan kebutuhan foto/videomu, AI akan bantu pilihkan yang paling pas dari katalog KameraKu.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            data-quick-prompt="Saya bingung memilih kamera di katalog untuk kebutuhan video sinematik dan low-light, sebaiknya pilih yang mana?"
+            class="text-xs bg-indigo-800 hover:bg-indigo-900 border border-indigo-400 px-2.5 py-1 rounded-lg transition-colors"
+          >
+            Pilih Kamera Video
+          </button>
+          <button
+            type="button"
+            data-quick-prompt="Bandingkan kamera Sony dan Canon yang tersedia di katalog beserta kecocokan lensanya"
+            class="text-xs bg-indigo-800 hover:bg-indigo-900 border border-indigo-400 px-2.5 py-1 rounded-lg transition-colors"
+          >
+            Bandingkan Kamera
+          </button>
+          <button
+            type="button"
+            data-quick-prompt="Rekomendasikan kombinasi kamera dan lensa untuk foto portrait dengan budget sewa paling hemat"
+            class="text-xs bg-indigo-800 hover:bg-indigo-900 border border-indigo-400 px-2.5 py-1 rounded-lg transition-colors"
+          >
+            Paket Kamera + Lensa
+          </button>
+        </div>
+      </div>
+
+      <div id="chatMessages" class="p-6 h-80 overflow-y-auto space-y-4 bg-slate-50">
+        <div class="flex justify-start">
+          <div class="max-w-xl bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-tl-sm px-4 py-3 text-sm shadow-sm">
+            Halo! Aku <strong>Asisten Konsultan KameraKu</strong>. Ceritakan kebutuhanmu (misalnya butuh kamera untuk video/low-light, foto portrait, event, atau bingung membandingkan bodi kamera dan lensa yang cocok), dan aku akan pilihkan opsi terbaik dari katalog KameraKu!
+          </div>
+        </div>
+      </div>
+
+      <div id="chatLoadingIndicator" class="hidden px-6 py-2 bg-indigo-50 border-t border-indigo-100 text-xs text-indigo-700 font-medium">
+        Asisten KameraKu sedang menganalisis katalog kamera & lensa untuk kebutuhanmu...
+      </div>
+
+      <form id="chatForm" class="p-4 bg-white border-t flex gap-3 items-center">
+        <input
+          type="text"
+          id="chatInput"
+          name="message"
+          maxlength="600"
+          placeholder="Contoh: Saya mau bikin video cinematik malam hari, mending sewa Sony A7S II, FX3, atau A7C II + lensa apa?"
+          class="flex-1 border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+        <button
+          type="submit"
+          id="chatSubmitBtn"
+          class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors"
+        >
+          Kirim
+        </button>
+      </form>
+    </section>
+
   <footer class="bg-white border-t mt-12 py-6 text-center text-gray-500 text-sm">
     © <%= new Date().getFullYear() %> KameraKu. All rights reserved.
   </footer>

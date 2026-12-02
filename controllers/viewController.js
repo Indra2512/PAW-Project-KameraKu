@@ -1,13 +1,21 @@
 const ProductModel = require('../models/productModel');
 
-const renderHomePage = (req, res) => {
-    const products = ProductModel.getAllProducts();
-    res.render('index', {
-        title: 'KameraKu - Rental Kamera Online',
-        products: products
+async function renderHomePage(req, res) {
+  try {
+    const products = await ProductModel.getAll();
+    return res.render('index', {
+      title: 'KameraKu — Katalog & Sewa Kamera Lensa',
+      products,
     });
-};
+  } catch (err) {
+    console.error('Gagal merender halaman utama:', err);
+    return res.status(500).render('index', {
+      title: 'KameraKu — Katalog & Sewa Kamera Lensa',
+      products: [],
+    });
+  }
+}
 
-module.exports = { 
-    renderHomePage
+module.exports = {
+  renderHomePage,
 };
