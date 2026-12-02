@@ -370,6 +370,88 @@
       </form>
     </section>
 
+    <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const chatMessagesEl = document.getElementById('chatMessages');
+    const chatFormEl = document.getElementById('chatForm');
+    const chatInputEl = document.getElementById('chatInput');
+    const chatSubmitBtnEl = document.getElementById('chatSubmitBtn');
+    const chatLoadingEl = document.getElementById('chatLoadingIndicator');
+
+    if (!chatFormEl || !chatInputEl || !chatMessagesEl) return;
+
+    function appendChatBubble(text, sender = 'bot', isError = false) {
+      const wrapper = document.createElement('div');
+      wrapper.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      if (sender === 'user') {
+        bubble.className =
+          'max-w-xl bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-3 text-sm whitespace-pre-line shadow-sm';
+      } else if (isError) {
+        bubble.className =
+          'max-w-xl bg-red-50 border border-red-200 text-red-800 rounded-2xl rounded-tl-sm px-4 py-3 text-sm whitespace-pre-line shadow-sm';
+      } else {
+        bubble.className =
+          'max-w-xl bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-tl-sm px-4 py-3 text-sm whitespace-pre-line shadow-sm';
+      }
+
+      bubble.textContent = text;
+      wrapper.appendChild(bubble);
+      chatMessagesEl.appendChild(wrapper);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    async function sendLensChatQuery(messageText) {
+      const cleanText = String(messageText || '').trim();
+      if (!cleanText) {
+        appendChatBubble('Silakan tulis pertanyaan terlebih dahulu sebelum mengirim.', 'bot', true);
+        return;
+      }
+
+      appendChatBubble(cleanText, 'user');
+      chatInputEl.value = '';
+      chatInputEl.disabled = true;
+      if (chatSubmitBtnEl) chatSubmitBtnEl.disabled = true;
+      if (chatLoadingEl) chatLoadingEl.classList.remove('hidden');
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: cleanText }),
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success || !data.data?.reply) {
+          appendChatBubble(data.message || 'Gagal mendapatkan balasan dari Asisten Lensa.', 'bot', true);
+          return;
+        }
+
+        appendChatBubble(data.data.reply, 'bot', false);
+      } catch (err) {
+        appendChatBubble('Terjadi gangguan jaringan saat menghubungi server Asisten Lensa.', 'bot', true);
+      } finally {
+        chatInputEl.disabled = false;
+        if (chatSubmitBtnEl) chatSubmitBtnEl.disabled = false;
+        if (chatLoadingEl) chatLoadingEl.classList.add('hidden');
+        chatInputEl.focus();
+      }
+    }
+
+    chatFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendLensChatQuery(chatInputEl.value);
+    });
+
+    document.querySelectorAll('[data-quick-prompt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sendLensChatQuery(btn.dataset.quickPrompt);
+      });
+    });
+  });
+</script>
+
   <footer class="bg-white border-t mt-12 py-6 text-center text-gray-500 text-sm">
     © <%= new Date().getFullYear() %> KameraKu. All rights reserved.
   </footer>
