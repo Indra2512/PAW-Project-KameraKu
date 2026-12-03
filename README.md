@@ -6,3 +6,12 @@ Admin
 <img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/f5401f21-40dd-44de-bcc3-69de3fa59de3" />
 AI
 <img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/6c22cbbb-8eba-4d5f-82b1-384e713ad657" />
+Test
+<img width="1917" height="1078" alt="Screenshot 2026-12-03 164847" src="https://github.com/user-attachments/assets/a98f7ec2-d073-4e21-9fba-9532c06283fb" />
+npm run test:unit
+<img width="787" height="383" alt="Screenshot 2026-12-03 165505" src="https://github.com/user-attachments/assets/9be165dc-83a2-4e5b-a3cd-039dceaf6aa6" />
+npm run test:integration
+<img width="1326" height="632" alt="Screenshot 2026-12-03 165533" src="https://github.com/user-attachments/assets/f94c912e-8d4a-48bb-b141-dd7bfe324dcd" />
+npm run test:coverage
+<img width="1307" height="803" alt="Screenshot 2026-12-03 165551" src="https://github.com/user-attachments/assets/dbb4abb4-1f28-416c-b367-4a71d689acac" />
+<img width="1285" height="831" alt="Screenshot 2026-12-03 165606" src="https://github.com/user-attachments/assets/f937327d-a0d6-488c-957f-e6aa94ad4a40" />
