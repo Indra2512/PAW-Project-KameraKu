@@ -27,3 +27,6 @@ sanitization
 HTML Escaping
 <img width="1266" height="183" alt="Screenshot 2026-12-10 143540" src="https://github.com/user-attachments/assets/52ddf824-5e49-4e37-8fc8-451555eb2723" />
 <img width="1911" height="1078" alt="Screenshot 2026-12-10 143529" src="https://github.com/user-attachments/assets/17c72954-9e8c-4f5e-ba48-2ab21fd033d8" />
+
+SQL Injection
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/26469c48-5c84-4b90-89b2-7f5978bfe5da" />
