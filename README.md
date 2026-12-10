@@ -18,3 +18,8 @@ npm run test:coverage
 
 validation
 <img width="1917" height="1078" alt="Screenshot 2026-12-10 140707" src="https://github.com/user-attachments/assets/5c2b8e2c-d633-445b-8bf6-284ef439525f" />
+
+sanitization
+<img width="1917" height="1078" alt="Screenshot 2026-12-10 142021" src="https://github.com/user-attachments/assets/5212f715-d660-42eb-b81d-2ae4442e36b4" />
+<img width="1917" height="1078" alt="Screenshot 2026-12-10 142352" src="https://github.com/user-attachments/assets/2a3421ee-a5e6-43fb-98b5-2af07ccf7cd3" />
+<img width="930" height="160" alt="image" src="https://github.com/user-attachments/assets/cda5217d-4ce5-4af9-8fa2-ea85dc0ca38b" />
