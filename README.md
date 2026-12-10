@@ -30,3 +30,8 @@ HTML Escaping
 
 SQL Injection
 <img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/26469c48-5c84-4b90-89b2-7f5978bfe5da" />
+
+XSS
+<img width="1917" height="577" alt="Screenshot 2026-12-10 144808" src="https://github.com/user-attachments/assets/85bd452d-c20a-4e10-958c-ce7c0bcdfc9b" />
+<img width="1917" height="1078" alt="Screenshot 2026-12-10 144755" src="https://github.com/user-attachments/assets/29b31c35-4350-40b0-bd21-8087b14382d4" />
+
