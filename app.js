@@ -35,6 +35,10 @@ app.use((req, res) => {
   return res.status(404).send('Halaman tidak ditemukan');
 });
 
-app.listen(config.port, () => {
-  console.log(`Server ${config.appName} berjalan pada http://localhost:${config.port}`);
-});
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(config.port, () => {
+    console.log(`Server ${config.appName} berjalan pada http://localhost:${config.port}`);
+  });
+}
+
+module.exports = app;

@@ -14,8 +14,9 @@ pool.on('error', (err) => {
 });
 
 async function initDatabase() {
-  const client = await pool.connect();
+  let client;
   try {
+    client = await pool.connect();
     await client.query('SELECT NOW()');
     console.log(
       `Berhasil terhubung ke PostgreSQL (${config.db.database} di ${config.db.host}:${config.db.port})`
@@ -49,10 +50,14 @@ async function initDatabase() {
   } catch (err) {
     console.error('Gagal inisialisasi PostgreSQL:', err.message);
   } finally {
-    client.release();
+    if (client) {
+      client.release();
+    }
   }
 }
 
-initDatabase();
+if (process.env.NODE_ENV !== 'test') {
+  initDatabase();
+}
 
 module.exports = pool;
