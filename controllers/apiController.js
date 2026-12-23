@@ -2,6 +2,7 @@ const pool = require('../config/database');
 const ProductModel = require('../models/productModel');
 const BookingModel = require('../models/bookingModel');
 const { successResponse } = require('../utils/responseHandler');
+const { notifyNewBooking } = require('../services/telegramServices');
 
 const errorResponse = (res, statusCode, message) =>
   res.status(statusCode).json({ success: false, message });
@@ -174,6 +175,28 @@ const createBooking = async (req, res) => {
       tanggal_selesai,
       jumlah_sewa,
     });
+
+const startDate = new Date(tanggal_mulai);
+    const endDate = new Date(tanggal_selesai);
+    const diffDays =
+      Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())
+        ? 1
+        : Math.max(1, Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1);
+    const hargaPerHari = Number(product.hargaSewa ?? product.hargasewa ?? 0);
+    const estimasiTotal =
+      booking.total_harga ?? booking.totalPrice ?? hargaPerHari * Number(jumlah_sewa || 1) * diffDays;
+
+    notifyNewBooking({
+      id: booking.id ?? booking.kode_booking ?? '-',
+      customerName: booking.nama_penyewa ?? nama_penyewa,
+      productName: product.nama ?? '-',
+      quantity: booking.jumlah_sewa ?? jumlah_sewa ?? 1,
+      totalPrice: estimasiTotal,
+      status: booking.status ?? booking.status_pesanan ?? 'Menunggu konfirmasi admin',
+    }).catch((err) => {
+      console.error('[Telegram] Gagal kirim notifikasi pemesanan:', err.message);
+    });
+
     return successResponse(res, 201, 'Pemesanan berhasil dibuat dan menunggu konfirmasi admin', booking);
   } catch (err) {
     console.error('Error createBooking:', err);
