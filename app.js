@@ -35,6 +35,25 @@ app.use((req, res) => {
   return res.status(404).send('Halaman tidak ditemukan');
 });
 
+function initTelegramBot() {
+  if (process.env.NODE_ENV === 'test') return;
+  if (!process.env.TELEGRAM_BOT_TOKEN) return;
+
+  startTelegramPolling({
+    adminChatId: process.env.TELEGRAM_CHAT_ID,
+    getStockList: async () => {
+      const rows = await ProductModel.getAll();
+
+      return (rows || []).map((row) => ({
+        name: row.nama ?? 'Unit Kamera',
+        stock: row.jumlah_unit ?? 0,
+        status: row.status ?? (Number(row.jumlah_unit ?? 0) > 0 ? 'Tersedia' : 'Disewa'),
+        price: row.hargaSewa ?? row.hargasewa ?? 0,
+      }));
+    },
+  });
+}
+
 if (process.env.NODE_ENV !== 'test') {
   app.listen(config.port, () => {
     console.log(`Server ${config.appName} berjalan pada http://localhost:${config.port}`);
