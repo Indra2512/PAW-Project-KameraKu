@@ -49,10 +49,10 @@ Bot dibuat melalui `@BotFather` dengan username **`KameraKu_Bot`**. Konfigurasi 
 ### Lampiran Bukti Pengujian
 
 **1. Server Berjalan & Polling Aktif**  
-![Server dan Polling Aktif](../SS/server-polling.png)
+![Server dan Polling Aktif](../SS/server%20berjalan.png)
 
 **2. Pengujian Command `/start` dan `/stok` di Telegram**  
-![Command /start dan /stok](..)
+![Command /start dan /stok](../SS/pengujian.png)
 
 ---
 
