@@ -5,6 +5,9 @@ const express = require('express');
 const config = require('./config');
 require('./config/database');
 
+const ProductModel = require('./models/productModel');
+const { startTelegramPolling } = require('./services/telegramBotPolling');
+
 const loggerMiddleware = require('./middlewares/loggerMiddleware');
 const viewRoutes = require('./routes/viewRoutes');
 const apiRoutes = require('./routes/apiRoutes');
@@ -37,7 +40,10 @@ app.use((req, res) => {
 
 function initTelegramBot() {
   if (process.env.NODE_ENV === 'test') return;
-  if (!process.env.TELEGRAM_BOT_TOKEN) return;
+  if (!process.env.TELEGRAM_BOT_TOKEN) {
+    console.warn('[Telegram] TELEGRAM_BOT_TOKEN belum diatur, polling dilewati.');
+    return;
+  }
 
   startTelegramPolling({
     adminChatId: process.env.TELEGRAM_CHAT_ID,
@@ -57,6 +63,7 @@ function initTelegramBot() {
 if (process.env.NODE_ENV !== 'test') {
   app.listen(config.port, () => {
     console.log(`Server ${config.appName} berjalan pada http://localhost:${config.port}`);
+    initTelegramBot();
   });
 }
 
